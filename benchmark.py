@@ -45,21 +45,25 @@ for side in (10, 20, 40, 60, 80):
     n, m = len(g.nodes), len(g.edges)
     rnd = random.Random(side)
     pairs = [tuple(rnd.sample(range(n), 2)) for _ in range(20)]
-    st_d, st_a = [], []
+    st_d, st_a, st_b = [], [], []
     for s, t in pairs:
-        sd, sa = {}, {}
+        sd, sa, sb = {}, {}, {}
         A.dijkstra(g, s, t, "time", sd)
         A.astar(g, s, t, "time", sa)
+        A.bidirectional_dijkstra(g, s, t, "time", sb)
         st_d.append(sd["expanded"])
         st_a.append(sa["expanded"])
+        st_b.append(sb["expanded"])
     rows.append({
         "nodes": n, "edges": m,
         "bfs_ms": round(timeit(lambda: A.bfs(g, 0)), 3),
         "dfs_ms": round(timeit(lambda: A.dfs(g, 0)), 3),
         "dijkstra_ms": round(timeit(lambda: [A.dijkstra(g, s, t) for s, t in pairs]) / 20, 3),
         "astar_ms": round(timeit(lambda: [A.astar(g, s, t) for s, t in pairs]) / 20, 3),
+        "bidir_ms": round(timeit(lambda: [A.bidirectional_dijkstra(g, s, t) for s, t in pairs]) / 20, 3),
         "dijkstra_expanded": round(statistics.mean(st_d), 1),
         "astar_expanded": round(statistics.mean(st_a), 1),
+        "bidir_expanded": round(statistics.mean(st_b), 1),
         "kruskal_ms": round(timeit(lambda: A.kruskal(g)), 3),
         "prim_ms": round(timeit(lambda: A.prim(g)), 3),
     })

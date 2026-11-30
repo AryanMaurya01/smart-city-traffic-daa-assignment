@@ -79,8 +79,9 @@ def draw_benchmark(rows, size=(10, 4)):
     n = [r["nodes"] for r in rows]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=size)
     for key, label in [("bfs_ms", "BFS"), ("dfs_ms", "DFS"), ("dijkstra_ms", "Dijkstra"),
-                       ("astar_ms", "A*"), ("kruskal_ms", "Kruskal"), ("prim_ms", "Prim")]:
-        a1.plot(n, [r[key] for r in rows], marker="o", label=label)
+                       ("astar_ms", "A*"), ("bidir_ms", "Bidirectional"), ("kruskal_ms", "Kruskal"), ("prim_ms", "Prim")]:
+        if key in rows[0]:
+            a1.plot(n, [r[key] for r in rows], marker="o", label=label)
     a1.set_xlabel("Intersections")
     a1.set_ylabel("Time (ms)")
     a1.set_title("Runtime vs network size")
@@ -88,9 +89,11 @@ def draw_benchmark(rows, size=(10, 4)):
     a1.grid(alpha=.3)
     a2.plot(n, [r["dijkstra_expanded"] for r in rows], marker="o", label="Dijkstra")
     a2.plot(n, [r["astar_expanded"] for r in rows], marker="o", label="A*")
+    if "bidir_expanded" in rows[0]:
+        a2.plot(n, [r["bidir_expanded"] for r in rows], marker="o", label="Bidirectional")
     a2.set_xlabel("Intersections")
     a2.set_ylabel("Nodes expanded per query")
-    a2.set_title("Search effort: A* vs Dijkstra")
+    a2.set_title("Search effort per route query")
     a2.legend()
     a2.grid(alpha=.3)
     fig.tight_layout()

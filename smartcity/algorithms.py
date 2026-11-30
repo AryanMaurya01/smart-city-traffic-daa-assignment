@@ -127,6 +127,50 @@ def astar(g: Graph, src: int, dst: int, metric: str = "time",
     return None
 
 
+def bidirectional_dijkstra(g: Graph, src: int, dst: int, metric: str = "time",
+                           stats: dict | None = None) -> Path | None:
+    """Dijkstra run from both ends at once (roads are undirected).
+
+    The two searches meet in the middle, so each explores roughly a disc of half
+    the radius. Stops when the smallest keys of both heaps together reach the
+    best meeting cost found so far, which guarantees optimality.
+    """
+    if src == dst:
+        if stats is not None:
+            stats["expanded"] = 1
+        return [src], 0.0
+    dist = ({src: 0.0}, {dst: 0.0})
+    prev: tuple[dict[int, int], dict[int, int]] = ({}, {})
+    heaps = ([(0.0, src)], [(0.0, dst)])
+    done: tuple[set[int], set[int]] = (set(), set())
+    best, meet = float("inf"), None
+    while heaps[0] and heaps[1]:
+        if heaps[0][0][0] + heaps[1][0][0] >= best:
+            break
+        side = 0 if heaps[0][0][0] <= heaps[1][0][0] else 1
+        d, u = heapq.heappop(heaps[side])
+        if u in done[side]:
+            continue
+        done[side].add(u)
+        for v, e in g.neighbors(u):
+            nd = d + e.weight(metric)
+            if nd < dist[side].get(v, float("inf")):
+                dist[side][v], prev[side][v] = nd, u
+                heapq.heappush(heaps[side], (nd, v))
+            if v in dist[1 - side] and nd + dist[1 - side][v] < best:
+                best, meet = nd + dist[1 - side][v], v
+    if stats is not None:
+        stats["expanded"] = len(done[0]) + len(done[1])
+    if meet is None:
+        return None
+    left = _rebuild(prev[0], src, meet)
+    right, cur = [], meet
+    while cur != dst:
+        cur = prev[1][cur]
+        right.append(cur)
+    return left + right, best
+
+
 def dijkstra_all(g: Graph, src: int, metric: str = "time") -> dict[int, float]:
     """Single-source shortest costs to every node (used for accessibility)."""
     dist, heap = {src: 0.0}, [(0.0, src)]

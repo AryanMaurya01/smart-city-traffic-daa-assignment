@@ -39,9 +39,9 @@ with tab_route:
     src = by_label[c1.selectbox("From", labels, index=0)]
     dst = by_label[c2.selectbox("To", labels, index=len(labels) - 1)]
     metric = c3.radio("Optimise for", ["time", "distance"], horizontal=True)
-    algo = c4.radio("Algorithm", ["Dijkstra", "A*"], horizontal=True)
+    algo = c4.radio("Algorithm", ["Dijkstra", "A*", "Bidirectional"], horizontal=True)
 
-    fn = A.dijkstra if algo == "Dijkstra" else A.astar
+    fn = {"Dijkstra": A.dijkstra, "A*": A.astar, "Bidirectional": A.bidirectional_dijkstra}[algo]
     stats: dict = {}
     t0 = time.perf_counter()
     res = fn(g, src, dst, metric, stats)
@@ -148,6 +148,7 @@ with tab_perf:
 | BFS / DFS | O(V+E) | reachability, hop-distance, connected components |
 | Dijkstra (heap) | O((V+E) log V) | fastest / shortest route |
 | A* | O((V+E) log V) worst case, usually far fewer expansions | faster routing with straight-line heuristic |
+| Bidirectional Dijkstra | O((V+E) log V) worst case, two half-size searches | faster routing without a heuristic |
 | Kruskal | O(E log E) | cheapest road backbone |
 | Prim (heap) | O(E log V) | cheapest road backbone (cross-check) |
 | Tarjan low-link | O(V+E) | critical intersections and bridge roads |

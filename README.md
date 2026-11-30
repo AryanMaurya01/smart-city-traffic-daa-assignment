@@ -8,7 +8,7 @@ traffic analysis and infrastructure planning, with an interactive dashboard.
 | Need | Algorithm | File |
 |---|---|---|
 | Reachability, hop distance, components | BFS, DFS | `smartcity/algorithms.py` |
-| Fastest / shortest route | Dijkstra, A* | `smartcity/algorithms.py` |
+| Fastest / shortest route | Dijkstra, A*, Bidirectional Dijkstra | `smartcity/algorithms.py` |
 | Alternative route when the busiest road is avoided | Dijkstra on a modified copy | `alternative_route` |
 | Cheapest road backbone | Kruskal (union-find), Prim (heap) | `kruskal`, `prim` |
 | Critical intersections / bridge roads | Tarjan low-link | `articulation_points`, `bridges` |
@@ -24,6 +24,7 @@ traffic analysis and infrastructure planning, with an interactive dashboard.
 | BFS / DFS | O(V + E) | O(V) |
 | Dijkstra (binary heap) | O((V + E) log V) | O(V) |
 | A* (Euclidean heuristic) | O((V + E) log V) worst case, usually far fewer expansions | O(V) |
+| Bidirectional Dijkstra | O((V + E) log V) worst case, ~33% fewer expansions here | O(V) |
 | Kruskal (union-find) | O(E log E) | O(V) |
 | Prim (binary heap) | O(E log V) | O(V) |
 | Tarjan articulation points / bridges | O(V + E) | O(V) |
@@ -39,7 +40,7 @@ pip install -r requirements.txt
 
 ```bash
 python data/generate_sample.py   # (optional) regenerate sample city: 120 nodes, 216 roads
-python -m pytest -q              # 40 unit / cross-check tests
+python -m pytest -q              # 62 unit / cross-check tests
 python benchmark.py              # writes results/benchmark.csv
 python make_figures.py           # writes results/*.png and results/run_log.txt
 streamlit run app.py             # interactive dashboard
@@ -48,7 +49,7 @@ python make_report.py            # builds Capstone_Report.docx from the results
 
 ## Dashboard
 
-1. **Commuter routing** – pick origin/destination, optimise for time or distance, choose Dijkstra or A*; see route, alternative, nodes expanded, compute time.
+1. **Commuter routing** – pick origin/destination, optimise for time or distance, choose Dijkstra, A* or Bidirectional Dijkstra; see route, alternative, nodes expanded, compute time.
 2. **Network & incidents** – set congestion, close roads, random rush hour; live map with critical intersections.
 3. **Infrastructure planning** – MST backbone (Kruskal/Prim) and trip-load hotspot map.
 4. **Performance** – runtime and search-effort charts plus complexity table.
@@ -71,8 +72,8 @@ Provide `nodes.csv` (`id,name,x,y`, coordinates in km) and `edges.csv`
 ## Testing
 
 `tests/test_algorithms.py` covers hand-checked small graphs (paths, unreachable nodes,
-closures, MST weight, bridges) and randomised cross-checks: A* = Dijkstra on 20 random
-graphs, Kruskal = Prim on 10.
+closures, MST weight, bridges) and randomised cross-checks: A* = Dijkstra and
+Bidirectional Dijkstra = Dijkstra on 20 random graphs each, Kruskal = Prim on 10.
 
 ## Continuous integration
 

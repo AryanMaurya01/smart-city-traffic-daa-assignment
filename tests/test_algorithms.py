@@ -123,3 +123,40 @@ def test_kruskal_equals_prim(seed):
 def test_dijkstra_all_agrees(small):
     d = A.dijkstra_all(small, 0, "distance")
     assert d[5] == A.dijkstra(small, 0, 5, "distance")[1]
+
+
+# ------------------------------------------------- bidirectional Dijkstra
+def test_bidirectional_hand_checked(small):
+    path, cost = A.bidirectional_dijkstra(small, 0, 5, "distance")
+    assert cost == pytest.approx(3.0)
+    assert path[0] == 0 and path[-1] == 5 and len(path) == 4
+
+
+def test_bidirectional_same_node_and_unreachable(small):
+    assert A.bidirectional_dijkstra(small, 2, 2) == ([2], 0.0)
+    assert A.bidirectional_dijkstra(small, 0, 6) is None
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_bidirectional_matches_dijkstra_random(seed):
+    rnd = random.Random(1000 + seed)
+    g = Graph()
+    n = 40
+    for i in range(n):
+        g.add_node(i, f"n{i}", rnd.uniform(0, 10), rnd.uniform(0, 10))
+    for _ in range(90):
+        u, v = rnd.sample(range(n), 2)
+        if not any(w == v for w, _ in g.neighbors(u)):
+            g.add_edge(u, v, rnd.uniform(0.2, 3), rnd.choice([30, 50, 70]), rnd.random())
+    for _ in range(10):
+        s, t = rnd.sample(range(n), 2)
+        for metric in ("time", "distance"):
+            a, b = A.dijkstra(g, s, t, metric), A.bidirectional_dijkstra(g, s, t, metric)
+            if a is None:
+                assert b is None
+            else:
+                assert b[1] == pytest.approx(a[1])
+                p = b[0]
+                assert p[0] == s and p[-1] == t
+                assert sum(next(e.weight(metric) for w, e in g.neighbors(x) if w == y)
+                           for x, y in zip(p, p[1:])) == pytest.approx(b[1])
