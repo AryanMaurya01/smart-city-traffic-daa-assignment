@@ -79,9 +79,3 @@ Bidirectional Dijkstra = Dijkstra on 20 random graphs each, Kruskal = Prim on 10
 
 Every push runs the full test suite on Python 3.10, 3.11 and 3.12 via GitHub Actions
 (`.github/workflows/tests.yml`).
-
-## Team and credits
-
-Team project by **Sohail** ([@sohail0202](https://github.com/sohail0202)) and
-**Aryan Maurya** ([@AryanMaurya01](https://github.com/AryanMaurya01)).
-Original repository: [sohail0202/smart-city-traffic](https://github.com/sohail0202/smart-city-traffic).
